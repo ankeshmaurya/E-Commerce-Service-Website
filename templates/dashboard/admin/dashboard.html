@@ -1,0 +1,324 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block sidebar %}
+{% include 'dashboard/admin/_sidebar.html' with active='dashboard' %}
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- User Statistics by Role -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Total Users</p>
+        <p class="text-2xl font-bold text-slate-900 mt-1">{{ stats.all_users }}</p>
+        <div class="mt-2 text-xs text-slate-400">
+            {{ stats.total_users }} customers, {{ stats.total_providers }} providers, {{ stats.total_admins }} admins
+        </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Active Providers</p>
+        <p class="text-2xl font-bold text-emerald-600 mt-1">{{ stats.active_providers }}</p>
+        <div class="mt-2 text-xs text-slate-400">
+            {{ stats.pending_providers }} pending approval
+        </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Orders Completed</p>
+        <p class="text-2xl font-bold text-blue-600 mt-1">{{ stats.completed_bookings }}</p>
+        <div class="mt-2 text-xs text-slate-400">
+            {{ stats.monthly_completed }} this month
+        </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Total Reviews</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1">{{ stats.total_reviews }}</p>
+        <div class="mt-2 text-xs text-slate-400">
+            ⭐ {{ stats.avg_rating|floatformat:1 }} avg rating
+        </div>
+    </div>
+</div>
+
+<!-- Booking Statistics -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-8">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Total Bookings</p>
+        <p class="text-2xl font-bold text-slate-900 mt-1">{{ stats.total_bookings }}</p>
+        <div class="mt-2 text-xs text-slate-400">{{ stats.monthly_bookings }} this month</div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Pending</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1">{{ stats.pending_bookings }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Confirmed</p>
+        <p class="text-2xl font-bold text-blue-600 mt-1">{{ stats.confirmed_bookings }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Completed</p>
+        <p class="text-2xl font-bold text-emerald-600 mt-1">{{ stats.completed_bookings }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Cancelled</p>
+        <p class="text-2xl font-bold text-red-600 mt-1">{{ stats.cancelled_bookings }}</p>
+    </div>
+</div>
+
+<!-- Revenue and Monthly Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Monthly Revenue</p>
+        <p class="text-2xl font-bold text-emerald-600 mt-1">₹{{ stats.monthly_revenue }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Monthly Reviews</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1">{{ stats.monthly_reviews }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">Pending Approvals</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1">{{ stats.pending_approvals }}</p>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6 mb-8">
+    <!-- Bookings Chart -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+        <h3 class="font-semibold text-slate-900 mb-4">Bookings (Last 30 Days)</h3>
+        <canvas id="bookingsChart" height="200"></canvas>
+    </div>
+
+    <!-- Booking Status Distribution -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+        <h3 class="font-semibold text-slate-900 mb-4">Bookings by Status</h3>
+        <canvas id="statusChart" height="200"></canvas>
+    </div>
+
+    <!-- Category Distribution -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+        <h3 class="font-semibold text-slate-900 mb-4">Bookings by Category</h3>
+        <canvas id="categoryChart" height="200"></canvas>
+    </div>
+</div>
+
+<!-- Current Service Providers Section -->
+<div class="bg-white rounded-xl border border-slate-200 mb-8">
+    <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+        <h3 class="font-semibold text-slate-900">Current Service Providers</h3>
+        <a href="{% url 'dashboard:admin_providers' %}" class="text-sm text-primary-600 hover:underline">View all</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Provider</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Services</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Rating</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Status</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Joined</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for provider in current_providers %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-5 py-3 text-sm text-slate-700">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+                                <span class="text-emerald-700 font-semibold text-sm">{{ provider.user.full_name|first|upper }}</span>
+                            </div>
+                            <div>
+                                <div class="font-medium">{{ provider.user.full_name }}</div>
+                                <div class="text-xs text-slate-400">{{ provider.user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-5 py-3 text-sm text-slate-600">{{ provider.service_count }}</td>
+                    <td class="px-5 py-3 text-sm text-slate-600">
+                        {% if provider.rating_avg %}
+                            ⭐ {{ provider.rating_avg|floatformat:1 }}
+                        {% else %}
+                            <span class="text-slate-400">No rating</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-5 py-3">
+                        <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                            {% if provider.is_approved %}bg-emerald-100 text-emerald-700
+                            {% else %}bg-amber-100 text-amber-700{% endif %}">
+                            {% if provider.is_approved %}Active{% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3 text-sm text-slate-500">{{ provider.user.date_joined|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="px-5 py-8 text-center text-sm text-slate-500">No providers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Reviews Section -->
+<div class="grid lg:grid-cols-2 gap-6 mb-8">
+    <!-- Recent Reviews -->
+    <div class="bg-white rounded-xl border border-slate-200">
+        <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-900">Recent Reviews</h3>
+            <a href="{% url 'dashboard:admin_reviews' %}" class="text-sm text-primary-600 hover:underline">View all</a>
+        </div>
+        <div class="p-5 space-y-4">
+            {% for review in recent_reviews %}
+            <div class="border-b border-slate-100 pb-4 last:border-0">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-medium text-sm">{{ review.user.full_name }}</span>
+                            <div class="flex items-center">
+                                {% for i in "12345" %}
+                                    <svg class="w-3 h-3 {% if forloop.counter <= review.rating %}text-amber-400{% else %}text-slate-200{% endif %}" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-1">{{ review.service.title }}</p>
+                        <p class="text-xs text-slate-500">{{ review.comment|truncatewords:15 }}</p>
+                    </div>
+                    <span class="text-xs text-slate-400">{{ review.created_at|date:"M d" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center text-sm text-slate-500 py-8">No reviews yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="bg-white rounded-xl border border-slate-200">
+        <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-900">Recent Bookings</h3>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'dashboard:admin_export_csv' data_type='bookings' %}" class="text-xs px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition font-medium">Export CSV</a>
+                <a href="{% url 'dashboard:admin_bookings' %}" class="text-sm text-primary-600 hover:underline">View all</a>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Customer</th>
+                        <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Service</th>
+                        <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Provider</th>
+                        <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for booking in recent_bookings %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-3 text-sm text-slate-700">{{ booking.user.full_name }}</td>
+                        <td class="px-5 py-3 text-sm text-slate-700">{{ booking.service.title }}</td>
+                        <td class="px-5 py-3 text-sm text-slate-700">{{ booking.provider.full_name }}</td>
+                        <td class="px-5 py-3">
+                            <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                                {% if booking.status == 'confirmed' %}bg-emerald-100 text-emerald-700
+                                {% elif booking.status == 'pending' %}bg-amber-100 text-amber-700
+                                {% elif booking.status == 'completed' %}bg-blue-100 text-blue-700
+                                {% else %}bg-red-100 text-red-700{% endif %}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="px-5 py-8 text-center text-sm text-slate-500">No bookings yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Bookings per day chart
+    const bookingsData = JSON.parse('{{ bookings_by_day }}');
+    const labels = bookingsData.map(d => d.day);
+    const counts = bookingsData.map(d => d.count);
+
+    new Chart(document.getElementById('bookingsChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Bookings',
+                data: counts,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2,
+                pointRadius: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } },
+                x: { display: false }
+            }
+        }
+    });
+
+    // Booking status distribution chart
+    const statusData = JSON.parse('{{ bookings_by_status }}');
+    const statusLabels = statusData.map(d => d.status.charAt(0).toUpperCase() + d.status.slice(1));
+    const statusCounts = statusData.map(d => d.count);
+    const statusColors = {
+        'pending': '#f59e0b',
+        'confirmed': '#10b981', 
+        'completed': '#3b82f6',
+        'cancelled': '#ef4444'
+    };
+    const statusColorList = statusLabels.map(label => statusColors[label.toLowerCase()] || '#6b7280');
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusCounts,
+                backgroundColor: statusColorList,
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } },
+            cutout: '60%',
+        }
+    });
+
+    // Category distribution chart
+    const catData = JSON.parse('{{ bookings_by_category }}');
+    const catLabels = catData.map(d => d.service__category__name || 'Uncategorized');
+    const catCounts = catData.map(d => d.count);
+    const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: catLabels,
+            datasets: [{
+                data: catCounts,
+                backgroundColor: colors.slice(0, catLabels.length),
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } },
+            cutout: '60%',
+        }
+    });
+</script>
+{% endblock %}

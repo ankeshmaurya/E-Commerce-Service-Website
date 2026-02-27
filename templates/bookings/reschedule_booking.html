@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Reschedule Booking - {{ booking.service.title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-8">
+  <div class="max-w-4xl mx-auto px-4">
+    <!-- Header -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Reschedule Booking</h1>
+          <p class="text-slate-600 mt-1">Choose a new date and time for your appointment</p>
+        </div>
+        <a href="{% url 'bookings:booking_detail' booking.pk %}" 
+           class="px-4 py-2 text-slate-600 hover:text-slate-900 transition-colors">
+          Cancel
+        </a>
+      </div>
+    </div>
+
+    <!-- Current Booking Info -->
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+      <h3 class="font-semibold text-amber-900 mb-2">Current Booking</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div>
+          <span class="text-amber-700">Service:</span>
+          <span class="font-medium text-amber-900 ml-2">{{ booking.service.title }}</span>
+        </div>
+        <div>
+          <span class="text-amber-700">Provider:</span>
+          <span class="font-medium text-amber-900 ml-2">{{ booking.provider.full_name }}</span>
+        </div>
+        <div>
+          <span class="text-amber-700">Date & Time:</span>
+          <span class="font-medium text-amber-900 ml-2">{{ booking.date }} at {{ booking.start_time }}</span>
+        </div>
+        <div>
+          <span class="text-amber-700">Duration:</span>
+          <span class="font-medium text-amber-900 ml-2">{{ booking.service.duration_minutes }} minutes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date Selection -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Select New Date</h2>
+      <form method="get" class="mb-4">
+        <div class="flex flex-col sm:flex-row gap-4">
+          <input type="date" 
+                 name="date" 
+                 value="{{ selected_date|date:'Y-m-d'|default:'' }}"
+                 min="{{ today }}"
+                 class="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                 required>
+          <button type="submit" 
+                  class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+            Check Availability
+          </button>
+        </div>
+      </form>
+
+      {% if selected_date %}
+        <div class="text-sm text-slate-600">
+          Showing available slots for <strong>{{ selected_date|date:'F d, Y' }}</strong>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Time Slots -->
+    {% if selected_date %}
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-lg font-semibold text-slate-900 mb-4">Available Time Slots</h2>
+        
+        {% if slots %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {% for slot in slots %}
+                <label class="relative">
+                  <input type="radio" name="slot_id" value="{{ slot.pk }}" class="sr-only peer" required>
+                  <div class="p-3 border-2 rounded-lg cursor-pointer transition-all peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:ring-2 peer-checked:ring-indigo-200 hover:border-slate-300">
+                    <div class="text-center">
+                      <div class="font-medium text-slate-900">{{ slot.start_time|date:'g:i A' }}</div>
+                      <div class="text-xs text-slate-500">{{ slot.end_time|date:'g:i A' }}</div>
+                    </div>
+                  </div>
+                </label>
+              {% endfor %}
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <button type="submit" 
+                      class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium">
+                Reschedule Booking
+              </button>
+            </div>
+          </form>
+        {% else %}
+          <div class="text-center py-8">
+            <div class="text-slate-400 mb-2">
+              <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-medium text-slate-900 mb-1">No Available Slots</h3>
+            <p class="text-slate-600">No time slots are available on this date. Please try another date.</p>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

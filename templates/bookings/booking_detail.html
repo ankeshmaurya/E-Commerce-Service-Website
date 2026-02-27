@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking #{{ booking.pk }}{% endblock %}
+
+{% block content %}
+<section class="py-10">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back -->
+        <a href="{% url 'bookings:my_bookings' %}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary-600 mb-6">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back to bookings
+        </a>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">Booking #{{ booking.pk }}</h1>
+                <p class="text-sm text-slate-500">Created {{ booking.created_at|date:"M d, Y \a\t g:i A" }}</p>
+            </div>
+            <span class="text-sm px-3 py-1 rounded-full font-medium
+                {% if booking.status == 'confirmed' %}bg-emerald-100 text-emerald-700
+                {% elif booking.status == 'pending' %}bg-amber-100 text-amber-700
+                {% elif booking.status == 'completed' %}bg-blue-100 text-blue-700
+                {% elif booking.status == 'cancelled' %}bg-red-100 text-red-700
+                {% elif booking.status == 'rejected' %}bg-red-100 text-red-700
+                {% endif %}">
+                {{ booking.get_status_display }}
+            </span>
+        </div>
+
+        <div class="space-y-6">
+            <!-- Service Info -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Service Details</h3>
+                <div class="flex items-start gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-7 h-7 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-slate-900 text-lg">{{ booking.service.title }}</h4>
+                        <p class="text-sm text-slate-500">by {{ booking.provider.full_name }}</p>
+                        <p class="text-primary-600 font-bold mt-1">₹{{ booking.service.price }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Info -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Schedule</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-slate-400">Date</p>
+                        <p class="text-sm font-medium text-slate-900">{{ booking.date|date:"l, M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">Time</p>
+                        <p class="text-sm font-medium text-slate-900">{{ booking.start_time|time:"g:i A" }} – {{ booking.end_time|time:"g:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            {% if booking.notes %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-3">Notes</h3>
+                <p class="text-sm text-slate-600">{{ booking.notes }}</p>
+            </div>
+            {% endif %}
+
+            {% if booking.cancel_reason %}
+            <div class="bg-red-50 rounded-2xl border border-red-200 p-6">
+                <h3 class="text-sm font-medium text-red-400 uppercase tracking-wider mb-3">Cancellation Reason</h3>
+                <p class="text-sm text-red-600">{{ booking.cancel_reason }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Review Form (for completed bookings without existing review) -->
+            {% if booking.status == 'completed' and user.is_customer and not booking.review %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-6" x-data="{ rating: 0 }">
+                <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Leave a Review</h3>
+                <form method="post" action="{% url 'reviews:add_review' booking_id=booking.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Rating</label>
+                        <div class="flex gap-1">
+                            {% for i in "12345" %}
+                            <button type="button" @click="rating = {{ forloop.counter }}"
+                                    class="focus:outline-none transition-transform hover:scale-110">
+                                <svg class="w-8 h-8 transition-colors" :class="rating >= {{ forloop.counter }} ? 'text-amber-400' : 'text-slate-200'" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            </button>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" name="rating" :value="rating">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Comment (optional)</label>
+                        <textarea name="comment" rows="3" placeholder="Tell us about your experience..."
+                                  class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition resize-none"></textarea>
+                    </div>
+                    <button type="submit" :disabled="rating === 0"
+                            class="px-6 py-2.5 bg-amber-500 text-white font-medium rounded-xl hover:bg-amber-600 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        Submit Review
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Show existing review -->
+            {% if booking.status == 'completed' and booking.review %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Your Review</h3>
+                <div class="flex items-center gap-1 mb-2">
+                    {% for i in "12345" %}
+                    <svg class="w-5 h-5 {% if forloop.counter <= booking.review.rating %}text-amber-400{% else %}text-slate-200{% endif %}" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    {% endfor %}
+                </div>
+                {% if booking.review.comment %}
+                <p class="text-sm text-slate-600">{{ booking.review.comment }}</p>
+                {% endif %}
+                {% if booking.review.reply %}
+                <div class="mt-3 pl-4 border-l-2 border-primary-200">
+                    <p class="text-xs text-primary-600 font-medium">Provider Reply:</p>
+                    <p class="text-sm text-slate-600">{{ booking.review.reply }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="flex flex-wrap gap-3">
+                {% if booking.is_cancellable and user.is_customer %}
+                <a href="{% url 'bookings:cancel_booking' pk=booking.pk %}"
+                   class="px-5 py-2.5 bg-red-600 text-white font-medium rounded-xl hover:bg-red-700 transition">
+                    Cancel Booking
+                </a>
+                {% endif %}
+
+                {% if booking.is_cancellable and user.is_customer %}
+                {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                <a href="{% url 'bookings:reschedule_booking' pk=booking.pk %}"
+                   class="px-5 py-2.5 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition">
+                    Reschedule Booking
+                </a>
+                {% endif %}
+                {% endif %}
+
+                <a href="{% url 'services:service_detail' slug=booking.service.slug %}"
+                   class="px-5 py-2.5 border border-slate-200 text-slate-600 font-medium rounded-xl hover:bg-slate-50 transition">
+                    View Service
+                </a>
+
+                {% if user.is_customer or user.is_provider %}
+                <a href="{% url 'bookings:booking_invoice' pk=booking.pk %}"
+                   class="px-5 py-2.5 border border-slate-200 text-slate-600 font-medium rounded-xl hover:bg-slate-50 transition">
+                    View Invoice
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

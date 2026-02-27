@@ -1,0 +1,47 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Audit Logs{% endblock %}
+{% block page_title %}Audit Logs{% endblock %}
+
+{% block sidebar %}
+{% include 'dashboard/admin/_sidebar.html' with active='audit_logs' %}
+{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="text-2xl font-bold text-slate-900 mb-6">Audit Logs</h1>
+
+{% if logs %}
+<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Time</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">User</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Action</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Model</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Details</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">IP</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for log in logs %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4 text-sm text-slate-500 whitespace-nowrap">{{ log.timestamp|date:"M d, Y g:i A" }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-900">{{ log.user.full_name|default:"System" }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-600">{{ log.action }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-600">{{ log.model_name }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-500 max-w-xs truncate">{{ log.details|truncatewords:15 }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-400">{{ log.ip_address|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+    <p class="text-slate-500">No audit logs recorded yet.</p>
+</div>
+{% endif %}
+{% endblock %}

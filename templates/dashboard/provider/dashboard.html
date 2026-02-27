@@ -1,0 +1,128 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Provider Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block sidebar %}
+{% include 'dashboard/provider/_sidebar.html' with active='dashboard' %}
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-slate-500">Today's Bookings</p>
+                <p class="text-2xl font-bold text-slate-900 mt-1">{{ stats.today_bookings }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-slate-500">Total Bookings</p>
+                <p class="text-2xl font-bold text-slate-900 mt-1">{{ stats.total_bookings }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-slate-500">Pending Requests</p>
+                <p class="text-2xl font-bold text-slate-900 mt-1">{{ stats.pending_requests }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-slate-500">Avg Rating</p>
+                <p class="text-2xl font-bold text-slate-900 mt-1">{{ stats.avg_rating|floatformat:1 }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6">
+    <!-- Today's Schedule -->
+    <div class="bg-white rounded-xl border border-slate-200">
+        <div class="p-5 border-b border-slate-200">
+            <h3 class="font-semibold text-slate-900">Today's Schedule</h3>
+        </div>
+        <div class="p-5">
+            {% if today_bookings %}
+            <div class="space-y-3">
+                {% for b in today_bookings %}
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
+                    <div class="text-center flex-shrink-0">
+                        <p class="text-xs text-slate-400">{{ b.start_time|time:"g:i" }}</p>
+                        <p class="text-[10px] text-slate-400">{{ b.start_time|time:"A" }}</p>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-slate-900">{{ b.service.title }}</p>
+                        <p class="text-xs text-slate-500">{{ b.user.full_name }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full {% if b.status == 'confirmed' %}bg-emerald-100 text-emerald-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                        {{ b.get_status_display }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-slate-500 text-center py-4">No bookings scheduled for today.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="bg-white rounded-xl border border-slate-200">
+        <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-900">Pending Requests</h3>
+            <a href="{% url 'dashboard:provider_bookings' %}?status=pending" class="text-sm text-primary-600 hover:underline">View all</a>
+        </div>
+        <div class="p-5">
+            {% if recent_requests %}
+            <div class="space-y-3">
+                {% for b in recent_requests %}
+                <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50">
+                    <div>
+                        <p class="text-sm font-medium text-slate-900">{{ b.service.title }}</p>
+                        <p class="text-xs text-slate-500">{{ b.user.full_name }} &bull; {{ b.date|date:"M d" }}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <form method="post" action="{% url 'dashboard:provider_booking_action' pk=b.pk action='accept' %}">
+                            {% csrf_token %}
+                            <button class="p-1.5 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-200 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'dashboard:provider_booking_action' pk=b.pk action='reject' %}">
+                            {% csrf_token %}
+                            <button class="p-1.5 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-slate-500 text-center py-4">No pending requests.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

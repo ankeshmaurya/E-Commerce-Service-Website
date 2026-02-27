@@ -1,0 +1,60 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Manage Providers{% endblock %}
+{% block page_title %}Service Providers{% endblock %}
+
+{% block sidebar %}
+{% include 'dashboard/admin/_sidebar.html' with active='providers' %}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex gap-2 mb-6">
+    <a href="{% url 'dashboard:admin_providers' %}" class="px-4 py-2 rounded-lg text-sm font-medium transition {% if not status_filter %}bg-primary-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">All</a>
+    <a href="?status=approved" class="px-4 py-2 rounded-lg text-sm font-medium transition {% if status_filter == 'approved' %}bg-primary-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Approved</a>
+    <a href="?status=pending" class="px-4 py-2 rounded-lg text-sm font-medium transition {% if status_filter == 'pending' %}bg-primary-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Pending</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for profile in profiles %}
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+                <span class="text-purple-700 font-bold">{{ profile.user.full_name|first|upper }}</span>
+            </div>
+            <div>
+                <h4 class="font-semibold text-slate-900">{{ profile.business_name }}</h4>
+                <p class="text-xs text-slate-500">{{ profile.user.full_name }} &bull; {{ profile.user.email }}</p>
+            </div>
+        </div>
+        <div class="space-y-1 text-sm text-slate-600 mb-4">
+            {% if profile.city %}<p>📍 {{ profile.city }}</p>{% endif %}
+            {% if profile.phone %}<p>📱 {{ profile.phone }}</p>{% endif %}
+            <p>⭐ {{ profile.rating_avg|floatformat:1 }} ({{ profile.total_reviews }} reviews)</p>
+        </div>
+        <div class="flex items-center justify-between">
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium {% if profile.is_approved %}bg-emerald-100 text-emerald-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                {% if profile.is_approved %}Approved{% else %}Pending{% endif %}
+            </span>
+            {% if not profile.is_approved %}
+            <div class="flex gap-2">
+                <form method="post" action="{% url 'dashboard:admin_approve_provider' pk=profile.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-medium rounded-lg hover:bg-emerald-700 transition">Approve</button>
+                </form>
+                <form method="post" action="{% url 'dashboard:admin_approve_provider' pk=profile.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button class="px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-lg hover:bg-red-700 transition">Reject</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-16 bg-white rounded-xl border border-slate-200">
+        <p class="text-sm text-slate-500">No providers found.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

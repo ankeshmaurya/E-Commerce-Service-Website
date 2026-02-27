@@ -1,0 +1,80 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Manage Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+
+{% block sidebar %}
+{% include 'dashboard/admin/_sidebar.html' with active='users' %}
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Filters -->
+<div class="flex flex-wrap items-center gap-4 mb-6">
+    <div class="flex gap-2">
+        <a href="{% url 'dashboard:admin_users' %}" class="px-4 py-2 rounded-lg text-sm font-medium transition {% if not role_filter %}bg-primary-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">All</a>
+        <a href="?role=user" class="px-4 py-2 rounded-lg text-sm font-medium transition {% if role_filter == 'user' %}bg-primary-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Customers</a>
+        <a href="?role=provider" class="px-4 py-2 rounded-lg text-sm font-medium transition {% if role_filter == 'provider' %}bg-primary-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Providers</a>
+        <a href="?role=admin" class="px-4 py-2 rounded-lg text-sm font-medium transition {% if role_filter == 'admin' %}bg-primary-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Admins</a>
+    </div>
+    <form method="get" class="flex gap-2">
+        {% if role_filter %}<input type="hidden" name="role" value="{{ role_filter }}">{% endif %}
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by name or email..."
+               class="px-4 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 w-60">
+        <button type="submit" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm hover:bg-slate-200 transition">Search</button>
+    </form>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">User</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Role</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Phone</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Joined</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-slate-500 uppercase">Status</th>
+                    <th class="text-right px-5 py-3 text-xs font-medium text-slate-500 uppercase">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for u in users %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-5 py-4">
+                        <p class="text-sm font-medium text-slate-900">{{ u.full_name }}</p>
+                        <p class="text-xs text-slate-400">{{ u.email }}</p>
+                    </td>
+                    <td class="px-5 py-4">
+                        <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                            {% if u.role == 'provider' %}bg-purple-100 text-purple-700
+                            {% elif u.role == 'admin' %}bg-red-100 text-red-700
+                            {% else %}bg-blue-100 text-blue-700{% endif %}">
+                            {{ u.get_role_display }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-4 text-sm text-slate-600">{{ u.phone|default:"-" }}</td>
+                    <td class="px-5 py-4 text-sm text-slate-500">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td class="px-5 py-4">
+                        <span class="text-xs px-2 py-0.5 rounded-full font-medium {% if u.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            {% if u.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                        <form method="post" action="{% url 'dashboard:admin_toggle_user' pk=u.pk %}">
+                            {% csrf_token %}
+                            <button class="text-xs px-3 py-1.5 rounded-lg font-medium transition
+                                {% if u.is_active %}bg-red-50 text-red-600 hover:bg-red-100{% else %}bg-emerald-50 text-emerald-600 hover:bg-emerald-100{% endif %}">
+                                {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="px-5 py-8 text-center text-sm text-slate-500">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include 'components/_pagination.html' %}
+{% endblock %}

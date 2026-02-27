@@ -1,0 +1,61 @@
+# Core Django
+Django==4.2.7
+asgiref==3.7.2
+sqlparse==0.4.4
+tzdata==2023.3
+
+# Database
+psycopg2-binary==2.9.7
+
+# Authentication & Security
+PyJWT==2.8.0
+cryptography==41.0.7
+
+# HTTP & API
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+requests==2.31.0
+urllib3==2.0.7
+
+# Environment & Configuration
+python-dotenv==1.0.0
+python-decouple==3.8
+
+# Image Processing & Media
+Pillow==10.1.0
+
+# Email & Communication
+django-anymail==10.2
+
+# Development & Debugging
+django-debug-toolbar==4.2.0
+django-extensions==3.2.3
+
+# Utilities
+python-dateutil==2.8.2
+six==1.16.0
+certifi==2023.7.22
+charset-normalizer==3.3.2
+idna==3.4
+
+# CSV & Data Export
+openpyxl==3.1.2
+
+# Template & Static Assets
+django-bootstrap5==23.3
+whitenoise==6.6.0
+
+# Background Tasks (Optional)
+celery==5.3.4
+redis==5.0.1
+
+# Testing (Optional)
+pytest==7.4.3
+pytest-django==4.6.0
+factory-boy==3.3.0
+
+# Production Server (Optional)
+gunicorn==21.2.0
+
+# Monitoring (Optional)
+sentry-sdk==1.38.0

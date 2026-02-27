@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<section class="py-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl font-bold text-slate-900 mb-6">My Bookings</h1>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-slate-200 mb-6 overflow-x-auto">
+            <a href="?tab=upcoming"
+               class="px-5 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition {% if tab == 'upcoming' %}border-primary-600 text-primary-600{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+                Upcoming
+            </a>
+            <a href="?tab=past"
+               class="px-5 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition {% if tab == 'past' %}border-primary-600 text-primary-600{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+                Completed
+            </a>
+            <a href="?tab=cancelled"
+               class="px-5 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition {% if tab == 'cancelled' %}border-primary-600 text-primary-600{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+                Cancelled
+            </a>
+            <a href="?tab=all"
+               class="px-5 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition {% if tab == 'all' %}border-primary-600 text-primary-600{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+                All
+            </a>
+        </div>
+
+        {% if bookings %}
+        <div class="space-y-4">
+            {% for booking in bookings %}
+            <a href="{% url 'bookings:booking_detail' pk=booking.pk %}"
+               class="block bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-all group">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <!-- Icon -->
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0
+                        {% if booking.status == 'confirmed' %}bg-emerald-100{% elif booking.status == 'pending' %}bg-amber-100{% elif booking.status == 'completed' %}bg-blue-100{% else %}bg-red-100{% endif %}">
+                        {% if booking.status == 'confirmed' %}
+                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        {% elif booking.status == 'pending' %}
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        {% elif booking.status == 'completed' %}
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        {% else %}
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        {% endif %}
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-semibold text-slate-900 group-hover:text-primary-600 transition">{{ booking.service.title }}</h3>
+                                <p class="text-sm text-slate-500">{{ booking.provider.full_name }}</p>
+                            </div>
+                            <span class="text-sm px-2.5 py-0.5 rounded-full font-medium
+                                {% if booking.status == 'confirmed' %}bg-emerald-100 text-emerald-700
+                                {% elif booking.status == 'pending' %}bg-amber-100 text-amber-700
+                                {% elif booking.status == 'completed' %}bg-blue-100 text-blue-700
+                                {% elif booking.status == 'cancelled' %}bg-red-100 text-red-700
+                                {% elif booking.status == 'rejected' %}bg-red-100 text-red-700
+                                {% endif %}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-4 mt-2 text-xs text-slate-400">
+                            <span>📅 {{ booking.date|date:"M d, Y" }}</span>
+                            <span>⏰ {{ booking.start_time|time:"g:i A" }} – {{ booking.end_time|time:"g:i A" }}</span>
+                            <span>💰 ₹{{ booking.service.price }}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 bg-white rounded-2xl border border-slate-200">
+            <svg class="mx-auto w-16 h-16 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-slate-900">No bookings found</h3>
+            <p class="mt-1 text-sm text-slate-500">
+                {% if tab == 'upcoming' %}You don't have any upcoming bookings.{% elif tab == 'past' %}No completed bookings yet.{% elif tab == 'cancelled' %}No cancelled bookings.{% else %}You haven't made any bookings yet.{% endif %}
+            </p>
+            <a href="{% url 'services:service_list' %}" class="mt-4 inline-block px-5 py-2.5 bg-primary-600 text-white font-medium rounded-xl hover:bg-primary-700 transition">Browse Services</a>
+        </div>
+        {% endif %}
+    </div>
+    {% include 'components/_pagination.html' %}
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Booking #{{ booking.pk }}{% endblock %}
+
+{% block dashboard_content %}
+<a href="{% url 'dashboard:admin_bookings' %}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary-600 mb-6">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    Back to bookings
+</a>
+
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">Booking #{{ booking.pk }}</h1>
+    <span class="text-sm px-3 py-1 rounded-full font-medium
+        {% if booking.status == 'confirmed' %}bg-emerald-100 text-emerald-700
+        {% elif booking.status == 'pending' %}bg-amber-100 text-amber-700
+        {% elif booking.status == 'completed' %}bg-blue-100 text-blue-700
+        {% elif booking.status == 'cancelled' or booking.status == 'rejected' %}bg-red-100 text-red-700
+        {% endif %}">
+        {{ booking.get_status_display }}
+    </span>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Customer</h3>
+        <p class="text-slate-900 font-medium">{{ booking.user.full_name }}</p>
+        <p class="text-sm text-slate-500">{{ booking.user.email }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Provider</h3>
+        <p class="text-slate-900 font-medium">{{ booking.provider.full_name }}</p>
+        <p class="text-sm text-slate-500">{{ booking.provider.email }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Service</h3>
+        <p class="text-slate-900 font-medium">{{ booking.service.title }}</p>
+        <p class="text-primary-600 font-bold mt-1">₹{{ booking.service.price }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Schedule</h3>
+        <p class="text-sm text-slate-600"><strong>Date:</strong> {{ booking.date|date:"l, M d, Y" }}</p>
+        <p class="text-sm text-slate-600 mt-1"><strong>Time:</strong> {{ booking.start_time|time:"g:i A" }} – {{ booking.end_time|time:"g:i A" }}</p>
+    </div>
+</div>
+
+{% if payment %}
+<div class="mt-6 bg-white rounded-2xl border border-slate-200 p-6">
+    <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-4">Payment</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div><p class="text-xs text-slate-400">Amount</p><p class="text-sm font-semibold text-slate-900">₹{{ payment.amount }}</p></div>
+        <div><p class="text-xs text-slate-400">Method</p><p class="text-sm text-slate-600">{{ payment.get_method_display }}</p></div>
+        <div><p class="text-xs text-slate-400">Status</p><p class="text-sm text-slate-600">{{ payment.get_status_display }}</p></div>
+        <div><p class="text-xs text-slate-400">Date</p><p class="text-sm text-slate-600">{{ payment.created_at|date:"M d, Y" }}</p></div>
+    </div>
+</div>
+{% endif %}
+
+{% if booking.notes %}
+<div class="mt-6 bg-white rounded-2xl border border-slate-200 p-6">
+    <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-3">Notes</h3>
+    <p class="text-sm text-slate-600">{{ booking.notes }}</p>
+</div>
+{% endif %}
+
+{% if booking.cancel_reason %}
+<div class="mt-6 bg-red-50 rounded-2xl border border-red-200 p-6">
+    <h3 class="text-sm font-medium text-red-400 uppercase tracking-wider mb-3">Cancellation Reason</h3>
+    <p class="text-sm text-red-600">{{ booking.cancel_reason }}</p>
+</div>
+{% endif %}
+{% endblock %}
